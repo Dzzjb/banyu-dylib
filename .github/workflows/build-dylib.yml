@@ -1,23 +1,34 @@
 name: build-dylib
 on:
   push:
+    branches: [ main ]
   workflow_dispatch:
 jobs:
   build:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
-      - name: Build
+
+      - name: Show toolchain
         run: |
-          SDK=
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
           xcrun --sdk iphoneos clang -arch arm64 -dynamiclib \
-            -isysroot " -miphoneos-version-min=15.0 \
+            -isysroot "$SDK" \
+            -miphoneos-version-min=15.0 \
             -install_name @executable_path/Frameworks/TokenHook.dylib \
             -framework Foundation -framework UIKit -framework Security \
-            -fobjc-arc -O2 -o TokenHook.dylib TokenHook.m
+            -fobjc-arc -O2 \
+            -o TokenHook.dylib TokenHook.m
           file TokenHook.dylib
           ls -lh TokenHook.dylib
+
       - uses: actions/upload-artifact@v4
         with:
           name: TokenHook-dylib
           path: TokenHook.dylib
+          if-no-files-found: error
