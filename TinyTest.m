@@ -43,7 +43,7 @@ static void TinyTestScheduler(void) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
         @try {
-            TinyLog(@"dylib 注入成功 ✓  时间=" + [[NSDate date] description]);
+            TinyLog([NSString stringWithFormat:@"dylib 注入成功 - 时间=%@", [NSDate date]]);
             UIWindow *win = nil;
             for (UIWindow *w in UIApplication.sharedApplication.windows) {
                 if (w.isKeyWindow) { win = w; break; }
