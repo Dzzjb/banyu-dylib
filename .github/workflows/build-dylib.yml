@@ -27,6 +27,12 @@ jobs:
           file TokenHook.dylib
           ls -lh TokenHook.dylib
 
+      - name: Ad-hoc sign dylib
+        run: |
+          codesign -f -s - --timestamp=none TokenHook.dylib
+          codesign -dvvv TokenHook.dylib || true
+          otool -l TokenHook.dylib | grep -A3 LC_CODE_SIGNATURE || echo "NO SIGNATURE"
+
       - uses: actions/upload-artifact@v4
         with:
           name: TokenHook-dylib
