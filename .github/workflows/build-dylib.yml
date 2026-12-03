@@ -8,33 +8,20 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Show toolchain
-        run: |
-          xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version
-
-      - name: Build dylib
+      - name: Build TinyTest
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
           xcrun --sdk iphoneos clang -arch arm64 -dynamiclib \
-            -isysroot "$SDK" \
-            -miphoneos-version-min=15.0 \
-            -install_name @executable_path/Frameworks/TokenHook.dylib \
-            -framework Foundation -framework UIKit -framework Security \
-            -fobjc-arc -O2 \
-            -o TokenHook.dylib TokenHook.m
-          file TokenHook.dylib
-          ls -lh TokenHook.dylib
-
-      - name: Ad-hoc sign dylib
-        run: |
-          codesign -f -s - --timestamp=none TokenHook.dylib
-          codesign -dvvv TokenHook.dylib || true
-          otool -l TokenHook.dylib | grep -A3 LC_CODE_SIGNATURE || echo "NO SIGNATURE"
-
+            -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -install_name @executable_path/Frameworks/TinyTest.dylib \
+            -framework Foundation -framework UIKit \
+            -fobjc-arc -O1 \
+            -o TinyTest.dylib TinyTest.m
+          codesign -f -s - --timestamp=none TinyTest.dylib
+          ls -lh TinyTest.dylib
+          otool -l TinyTest.dylib | grep -A2 LC_CODE_SIGNATURE || echo NO_SIG
       - uses: actions/upload-artifact@v4
         with:
-          name: TokenHook-dylib
-          path: TokenHook.dylib
+          name: TinyTest-dylib
+          path: TinyTest.dylib
           if-no-files-found: error
